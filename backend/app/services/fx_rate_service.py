@@ -21,6 +21,8 @@ from app.models.account import Account
 from app.models.fx_rate import FxRate
 from app.models.transaction import Transaction
 from app.models.user import User
+from app.providers.base import FxRateProvider
+from app.providers.open_er_api import OpenErApiProvider
 from app.providers.openexchangerates import (
     FxProviderNotConfigured,
     FxProviderQuotaExceeded,
@@ -193,6 +195,42 @@ def _code(currency: str) -> str:
     return currency.strip().upper()
 
 
+class FallbackFxRateProvider(FxRateProvider):
+    """Try the configured provider first, then free key-less sources.
+
+    OpenExchangeRates raises straight away when no app id is configured, so an
+    instance without a key goes to open.er-api.com / currency-api, and one with a
+    key still recovers when OER is rate-limited or down. ``name`` reports the
+    provider that actually served the last fetch, so stored rows are labelled
+    with their real source.
+    """
+
+    def __init__(self, primary: FxRateProvider, fallback: FxRateProvider | None = None) -> None:
+        self._primary = primary
+        self._fallback = fallback or OpenErApiProvider()
+        self._used = primary
+
+    @property
+    def name(self) -> str:
+        return self._used.name
+
+    async def _fetch(self, method: str, *args) -> dict[str, Decimal]:
+        try:
+            rates = await getattr(self._primary, method)(*args)
+            self._used = self._primary
+            return rates
+        except Exception as e:  # noqa: BLE001 - any primary failure falls back
+            logger.info("FX %s via %s unavailable (%s); using free provider", method, self._primary.name, e)
+        self._used = self._fallback
+        return await getattr(self._fallback, method)(*args)
+
+    async def fetch_latest(self) -> dict[str, Decimal]:
+        return await self._fetch("fetch_latest")
+
+    async def fetch_historical(self, target_date: date) -> dict[str, Decimal]:
+        return await self._fetch("fetch_historical", target_date)
+
+
 async def sync_rates(
     session: AsyncSession, target_date: Optional[date] = None
 ) -> int:
@@ -202,7 +240,7 @@ async def sync_rates(
     Idempotent — existing rates for the same date are updated.
     Returns the number of rates synced.
     """
-    provider = OpenExchangeRatesProvider(await resolve_settings(session))
+    provider = FallbackFxRateProvider(OpenExchangeRatesProvider(await resolve_settings(session)))
     requested_target = target_date or app_today()
     # Providers cannot return a historical rate for a date that has not
     # happened yet. Treat a future request as a request for today's latest
@@ -288,7 +326,7 @@ async def sync_rates_for_refresh(
     return await sync_rates(session, target), False
 
 
-async def _fetch(provider: OpenExchangeRatesProvider, target: date) -> dict[str, Decimal]:
+async def _fetch(provider: FxRateProvider, target: date) -> dict[str, Decimal]:
     if target == app_today():
         return await provider.fetch_latest()
     return await provider.fetch_historical(target)
@@ -301,7 +339,7 @@ async def fetch_rates(session: AsyncSession, target_date: date) -> dict[str, Dec
     the provider is not configured or the request fails, like
     :func:`sync_rates`. A future date reads today's latest rates.
     """
-    provider = OpenExchangeRatesProvider(await resolve_settings(session))
+    provider = FallbackFxRateProvider(OpenExchangeRatesProvider(await resolve_settings(session)))
     return await _fetch(provider, min(target_date, app_today()))
 
 

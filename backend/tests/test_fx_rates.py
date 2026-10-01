@@ -20,12 +20,29 @@ from app.models.user import User
 # ─── helpers ────────────────────────────────────────────────────────────────
 
 
+class _UnavailableFreeFx:
+    """Stands in for the homelab free FX fallback when it must not answer."""
+
+    name = "open_er_api"
+
+    async def fetch_latest(self):
+        from app.providers.openexchangerates import FxProviderNotConfigured
+
+        raise FxProviderNotConfigured("free FX sources disabled in this test")
+
+    async def fetch_historical(self, target_date):
+        return await self.fetch_latest()
+
+
 def _with_real_provider_unconfigured():
     """Run with the real provider and no app id, the way the public demo runs.
 
     The suite's autouse fixture swaps the provider for a mock that returns no
     rates, which would hide the unconfigured path (#267): the mock never
     raises, so the conversion looks quiet for the wrong reason.
+
+    Homelab: the free fallback (open.er-api.com) is stubbed to fail the same
+    way, so this is "no app id and no free source", and no test hits the network.
     """
     from contextlib import ExitStack
 
@@ -44,6 +61,9 @@ def _with_real_provider_unconfigured():
             "app.services.fx_rate_service.resolve_settings",
             new=AsyncMock(return_value=Settings(openexchangerates_app_id="")),
         )
+    )
+    stack.enter_context(
+        patch("app.services.fx_rate_service.OpenErApiProvider", _UnavailableFreeFx)
     )
     return stack
 
@@ -1003,6 +1023,106 @@ class TestOpenExchangeRatesProvider:
 # 6. SYNC RATES (mocked provider — pg_insert incompatible with SQLite)
 # ═══════════════════════════════════════════════════════════════════════════
 
+
+class TestOpenErApiProvider:
+    """Tests for the free OpenErApiProvider (mocked HTTP calls)."""
+
+    @pytest.mark.asyncio
+    async def test_fetch_latest(self):
+        from app.providers.open_er_api import OpenErApiProvider
+
+        provider = OpenErApiProvider()
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = {
+            "result": "success",
+            "rates": {"BDT": 123.02, "EUR": 0.93},
+        }
+
+        mock_client = MagicMock()
+        mock_client.get = AsyncMock(return_value=mock_response)
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=False)
+
+        with patch("app.providers.open_er_api.httpx.AsyncClient", return_value=mock_client):
+            rates = await provider.fetch_latest()
+
+        assert "BDT" in rates
+        assert rates["BDT"] == Decimal("123.02")
+        assert rates["EUR"] == Decimal("0.93")
+
+    @pytest.mark.asyncio
+    async def test_fetch_historical(self):
+        from app.providers.open_er_api import OpenErApiProvider
+
+        provider = OpenErApiProvider()
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = {
+            "usd": {"bdt": 121.5, "eur": 0.91},
+        }
+
+        mock_client = MagicMock()
+        mock_client.get = AsyncMock(return_value=mock_response)
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=False)
+
+        with patch("app.providers.open_er_api.httpx.AsyncClient", return_value=mock_client):
+            rates = await provider.fetch_historical(date(2025, 6, 15))
+
+        assert rates["BDT"] == Decimal("121.5")
+        assert rates["EUR"] == Decimal("0.91")
+
+
+class TestFallbackFxRateProvider:
+    """Tests for FallbackFxRateProvider routing logic."""
+
+    @staticmethod
+    def _provider(name, latest=None, error=None):
+        p = MagicMock()
+        p.name = name
+        p.fetch_latest = AsyncMock(return_value=latest, side_effect=error)
+        p.fetch_historical = AsyncMock(return_value=latest, side_effect=error)
+        return p
+
+    @pytest.mark.asyncio
+    async def test_uses_primary_when_it_works(self):
+        from app.services.fx_rate_service import FallbackFxRateProvider
+
+        primary = self._provider("openexchangerates", {"BDT": Decimal("120")})
+        free = self._provider("open_er_api", {"BDT": Decimal("123.02")})
+        provider = FallbackFxRateProvider(primary, free)
+        rates = await provider.fetch_latest()
+        assert rates["BDT"] == Decimal("120")
+        assert provider.name == "openexchangerates"
+        free.fetch_latest.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_uses_free_provider_when_no_api_key(self):
+        from app.providers.openexchangerates import OpenExchangeRatesProvider
+        from app.services.fx_rate_service import FallbackFxRateProvider
+
+        settings = MagicMock()
+        settings.openexchangerates_app_id = ""
+        free = self._provider("open_er_api", {"BDT": Decimal("123.02")})
+        provider = FallbackFxRateProvider(OpenExchangeRatesProvider(settings), free)
+        rates = await provider.fetch_latest()
+        assert rates["BDT"] == Decimal("123.02")
+        assert provider.name == "open_er_api"
+
+    @pytest.mark.asyncio
+    async def test_falls_back_to_free_when_primary_fails(self):
+        from app.services.fx_rate_service import FallbackFxRateProvider
+
+        primary = self._provider("openexchangerates", error=RuntimeError("OER rate limit"))
+        free = self._provider("open_er_api", {"BDT": Decimal("123.02")})
+        provider = FallbackFxRateProvider(primary, free)
+        target = date(2026, 1, 15)
+        rates = await provider.fetch_historical(target)
+        assert rates["BDT"] == Decimal("123.02")
+        assert provider.name == "open_er_api"
+        primary.fetch_historical.assert_awaited_once_with(target)
+        free.fetch_historical.assert_awaited_once_with(target)
 
 class TestSyncRates:
     """Tests for fx_rate_service.sync_rates() with mocked provider."""
