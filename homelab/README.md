@@ -20,7 +20,9 @@ On a PC with this repo cloned (remotes: `origin` = this fork, `upstream` = secur
 ```bash
 git fetch upstream --tags
 git checkout homelab
-git rebase --onto vX.Y.Z $(git merge-base homelab upstream/main) homelab   # replay the homelab commits on the new release
+# replay the homelab commits from the release they sit on (vOLD, e.g. v0.20.0)
+# onto the new one (vNEW):
+git rebase --onto vNEW vOLD homelab
 # fix any conflicts, then
 git push --force-with-lease origin homelab
 ```
@@ -28,8 +30,11 @@ git push --force-with-lease origin homelab
 Wait for the **Homelab images** workflow to go green (Actions tab), then on the server:
 
 ```bash
-~/securo-homelab/update.sh
+cd ~/securo && git fetch origin && git checkout -B homelab origin/homelab && ./homelab/update.sh
 ```
+
+(`checkout -B` because the branch is rebased, so a plain pull would not
+fast-forward. The server checkout holds no local work.)
 
 `update.sh` backs up the database and volumes, pulls the new images, dry-runs
 the migrations on a copy of the backup, and only then recreates the stack,
@@ -39,7 +44,7 @@ unchanged. Backups live in `~/securo-backups/<timestamp>` (last 10 kept).
 ## Rolling back
 
 ```bash
-~/securo-homelab/restore.sh ~/securo-backups/<timestamp>
+~/securo/homelab/restore.sh ~/securo-backups/<timestamp>
 ```
 
 then pin the images in the Portainer stack to the matching

@@ -8,6 +8,8 @@ name: Homelab images
 on:
   push:
     branches: [homelab]
+    paths-ignore:
+      - "homelab/**" # scripts and docs only; the images don't contain them
   workflow_dispatch:
 
 permissions:
