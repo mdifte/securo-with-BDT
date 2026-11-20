@@ -345,3 +345,14 @@ async def test_currencies_include_tzs_with_metadata(client: AsyncClient):
     assert tzs["symbol"] == "TSh"
     assert tzs["name"] == "Tanzanian Shilling"
     assert tzs["flag"] == "🇹🇿"
+
+
+@pytest.mark.asyncio
+async def test_currencies_include_bdt_with_metadata(client: AsyncClient):
+    response = await client.get("/api/currencies")
+    data = response.json()
+    bdt = next((currency for currency in data if currency["code"] == "BDT"), None)
+    assert bdt is not None
+    assert bdt["symbol"] == "৳"
+    assert bdt["name"] == "Bangladeshi Taka"
+    assert bdt["flag"] == "🇧🇩"

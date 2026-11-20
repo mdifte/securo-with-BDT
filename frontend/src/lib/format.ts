@@ -83,6 +83,7 @@ const CURRENCY_LOCALE: Record<string, string> = {
   GEL: 'en-GE',
   ILS: 'en-IL',
   TZS: 'en-TZ',
+  BDT: 'en-BD',
 }
 
 /**
@@ -171,9 +172,14 @@ function currencyFormatter(currency: string, locale: string): Intl.NumberFormat 
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: currency || 'USD',
+      currencyDisplay: 'narrowSymbol',
     })
   } catch {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      currencyDisplay: 'narrowSymbol',
+    })
   }
 }
 
@@ -185,6 +191,7 @@ function compactCurrencyFormatter(currency: string, locale: string): Intl.Number
     // Older engines default the minimum to 1 here and pad "R$20K" to "R$20.0K".
     minimumFractionDigits: 0,
     maximumFractionDigits: 1,
+    currencyDisplay: 'narrowSymbol',
   }
   try {
     return new Intl.NumberFormat(locale, options)

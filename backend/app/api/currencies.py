@@ -58,6 +58,7 @@ CURRENCY_META = {
     "GEL": {"symbol": "₾", "name": "Georgian Lari", "flag": "\U0001F1EC\U0001F1EA"},
     "ILS": {"symbol": "₪", "name": "Israeli New Shekel", "flag": "\U0001F1EE\U0001F1F1"},
     "TZS": {"symbol": "TSh", "name": "Tanzanian Shilling", "flag": "\U0001F1F9\U0001F1FF"},
+    "BDT": {"symbol": "৳", "name": "Bangladeshi Taka", "flag": "\U0001F1E7\U0001F1E9"},
 }
 
 

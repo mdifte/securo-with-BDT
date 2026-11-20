@@ -68,6 +68,7 @@ describe('resolveDisplayLocale', () => {
     expect(resolveDisplayLocale('auto', 'GEL')).toBe('en-GE')
     expect(resolveDisplayLocale('auto', 'ILS')).toBe('en-IL')
     expect(resolveDisplayLocale('auto', 'TZS')).toBe('en-TZ')
+    expect(resolveDisplayLocale('auto', 'BDT')).toBe('en-BD')
   })
 
   it('treats a missing number format like auto', () => {
@@ -144,6 +145,7 @@ describe('formatCurrency', () => {
     expect(normalize(formatCurrency(1234.5, 'BRL', 'pt-BR'))).toBe('R$ 1.234,50')
     expect(normalize(formatCurrency(1234.5, 'EUR', 'de-DE'))).toBe('1.234,50 €')
     expect(normalize(formatCurrency(100000, 'INR', 'en-IN'))).toBe('₹1,00,000.00')
+    expect(normalize(formatCurrency(1234.5, 'BDT', 'en-BD'))).toBe('৳1,234.50')
   })
 
   it('keeps each currency at its own precision', () => {
