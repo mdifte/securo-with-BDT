@@ -2550,6 +2550,8 @@
     "colAvgPrice": "Priem. cena",
     "colCurrentPrice": "Aktuálna",
     "colReturn": "Výnos",
+    "colTotalReturn": "Celkový výnos",
+    "unrealized": "Nerealizovaný",
     "colBalance": "Spolu",
     "colPortfolioPct": "% port.",
     "colDates": "Obdobie",
@@ -2774,6 +2776,7 @@
     "benchmarkNoResults": "Nenašli sa žiadne zodpovedajúce benchmarky.",
     "changeBenchmark": "Zmeniť referenčný index",
     "portfolioReturn": "Hrubý výnos portfólia",
+    "performanceValuationCoverage": "Ocenenia sa pozorujú od {{date}}. Skoršie hodnoty portfólia môžu byť neúplné.",
     "benchmarkReturn": "Výnos referenčného indexu",
     "excessReturn": "Nadvýnos",
     "performanceNoData": "Pre toto obdobie nie je k dispozícii dostatočná história portfólia.",
@@ -4942,7 +4945,8 @@
       "connections": "Pripojenia",
       "codeNote": "Inštalácia ukáže, k čomu sa môže pripojiť a čo môže meniť, ešte predtým, ako sa čokoľvek spustí.",
       "workspaces": "Pracovné priestory",
-      "anyWorkspace": "Osobné aj firemné"
+      "anyWorkspace": "Osobné aj firemné",
+      "newerNeedsSecuro": "Verzia {{version}} vyžaduje Securo {{securo}} alebo novšie."
     },
     "installedFailed": "Nainštalované pluginy sa nepodarilo načítať.",
     "planRecordOnly": {

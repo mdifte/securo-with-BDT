@@ -2422,6 +2422,8 @@
     "colAvgPrice": "均價",
     "colCurrentPrice": "現價",
     "colReturn": "收益",
+    "colTotalReturn": "總回報",
+    "unrealized": "未實現",
     "colBalance": "總計",
     "colPortfolioPct": "佔比",
     "colDates": "持有期間",
@@ -2636,6 +2638,7 @@
     "benchmarkNoResults": "未找到匹配的基準指數。",
     "changeBenchmark": "更換基準指數",
     "portfolioReturn": "投資組合稅前收益",
+    "performanceValuationCoverage": "估值從 {{date}} 開始觀測。先前的投資組合數值可能不完整。",
     "benchmarkReturn": "基準指數收益",
     "excessReturn": "超額收益",
     "performanceNoData": "該時間段內的投資組合歷史數據不足。",
@@ -4750,7 +4753,8 @@
       "connections": "連接",
       "codeNote": "安裝前會展示它可能訪問的網絡目標和工作區權限，確認後才會運行。",
       "workspaces": "適用工作區",
-      "anyWorkspace": "個人與企業"
+      "anyWorkspace": "個人與企業",
+      "newerNeedsSecuro": "版本 {{version}} 需要 Securo {{securo}} 或更新版本。"
     },
     "installedFailed": "無法載入已安裝的外掛程式。",
     "planRecordOnly": {

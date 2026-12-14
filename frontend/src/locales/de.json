@@ -2423,6 +2423,8 @@
     "colAvgPrice": "Einstandspreis",
     "colCurrentPrice": "Aktuell",
     "colReturn": "Rendite",
+    "colTotalReturn": "Gesamtrendite",
+    "unrealized": "Unrealisiert",
     "colBalance": "Wert",
     "colPortfolioPct": "% Port.",
     "colDates": "Haltedauer",
@@ -2637,6 +2639,7 @@
     "benchmarkNoResults": "Keine passenden Benchmarks gefunden.",
     "changeBenchmark": "Vergleichsindex ändern",
     "portfolioReturn": "Brutto-Portfoliorendite",
+    "performanceValuationCoverage": "Bewertungen werden ab {{date}} beobachtet. Frühere Portfoliowerte können unvollständig sein.",
     "benchmarkReturn": "Indexrendite",
     "excessReturn": "Überschussrendite",
     "performanceNoData": "Für diesen Zeitraum ist nicht genügend Portfoliohistorie vorhanden.",
@@ -4751,7 +4754,8 @@
       "connections": "Verbindungen",
       "codeNote": "Die Installation zeigt, was es erreichen und ändern darf, bevor etwas läuft.",
       "workspaces": "Workspaces",
-      "anyWorkspace": "Persönlich und geschäftlich"
+      "anyWorkspace": "Persönlich und geschäftlich",
+      "newerNeedsSecuro": "Version {{version}} benötigt Securo {{securo}} oder neuer."
     },
     "installedFailed": "Die installierten Plugins konnten nicht geladen werden.",
     "planRecordOnly": {

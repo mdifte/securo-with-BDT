@@ -2422,6 +2422,8 @@
     "colAvgPrice": "均价",
     "colCurrentPrice": "现价",
     "colReturn": "收益",
+    "colTotalReturn": "总收益",
+    "unrealized": "未实现",
     "colBalance": "总计",
     "colPortfolioPct": "占比",
     "colDates": "持有期间",
@@ -2616,6 +2618,7 @@
     "benchmarkNoResults": "未找到匹配的基准指数。",
     "changeBenchmark": "更换基准指数",
     "portfolioReturn": "投资组合税前收益",
+    "performanceValuationCoverage": "估值从 {{date}} 开始观测。此前的投资组合数值可能不完整。",
     "benchmarkReturn": "基准指数收益",
     "excessReturn": "超额收益",
     "performanceNoData": "该时间段内的投资组合历史数据不足。",
@@ -4750,7 +4753,8 @@
       "connections": "连接",
       "codeNote": "安装前会展示它可能访问的网络目标和工作区权限，确认后才会运行。",
       "workspaces": "适用工作区",
-      "anyWorkspace": "个人与企业"
+      "anyWorkspace": "个人与企业",
+      "newerNeedsSecuro": "版本 {{version}} 需要 Securo {{securo}} 或更高版本。"
     },
     "installedFailed": "无法加载已安装的插件。",
     "planRecordOnly": {

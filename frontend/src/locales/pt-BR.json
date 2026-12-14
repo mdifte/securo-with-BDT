@@ -2428,6 +2428,8 @@
     "colAvgPrice": "Preço médio",
     "colCurrentPrice": "Preço atual",
     "colReturn": "Rentab.",
+    "colTotalReturn": "Retorno total",
+    "unrealized": "Não realizado",
     "colBalance": "Saldo",
     "colPortfolioPct": "% carteira",
     "colDates": "Período",
@@ -2645,6 +2647,7 @@
     "benchmarkNoResults": "Nenhum benchmark correspondente encontrado.",
     "changeBenchmark": "Alterar índice",
     "portfolioReturn": "Rentabilidade bruta da carteira",
+    "performanceValuationCoverage": "As avaliações começam em {{date}}. Os valores anteriores da carteira podem estar incompletos.",
     "benchmarkReturn": "Rentabilidade do índice",
     "excessReturn": "Retorno excedente",
     "performanceNoData": "Não há histórico suficiente da carteira para este período.",
@@ -4765,7 +4768,8 @@
       "connections": "Conexões",
       "codeNote": "Instalar mostra o que ele pode acessar e alterar antes de qualquer coisa rodar.",
       "workspaces": "Workspaces",
-      "anyWorkspace": "Pessoal e negócios"
+      "anyWorkspace": "Pessoal e negócios",
+      "newerNeedsSecuro": "A versão {{version}} precisa do Securo {{securo}} ou mais recente."
     },
     "installedFailed": "Não foi possível carregar os plugins instalados.",
     "planRecordOnly": {

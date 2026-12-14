@@ -2422,6 +2422,8 @@
     "colAvgPrice": "Avg price",
     "colCurrentPrice": "Current",
     "colReturn": "Return",
+    "colTotalReturn": "Total return",
+    "unrealized": "Unrealized",
     "colBalance": "Total",
     "colPortfolioPct": "% port.",
     "colDates": "Period",
@@ -2636,6 +2638,7 @@
     "benchmarkNoResults": "No matching benchmarks found.",
     "changeBenchmark": "Change benchmark",
     "portfolioReturn": "Gross portfolio return",
+    "performanceValuationCoverage": "Valuations are observed from {{date}}. Earlier portfolio values may be incomplete.",
     "benchmarkReturn": "Benchmark return",
     "excessReturn": "Excess return",
     "performanceNoData": "There is not enough portfolio history for this period.",
@@ -4750,7 +4753,8 @@
       "connections": "Connections",
       "codeNote": "Installing shows what it may reach and change before anything runs.",
       "workspaces": "Workspaces",
-      "anyWorkspace": "Personal and business"
+      "anyWorkspace": "Personal and business",
+      "newerNeedsSecuro": "Version {{version}} needs Securo {{securo}} or newer."
     },
     "installedFailed": "Couldn't load the installed plugins.",
     "planRecordOnly": {
